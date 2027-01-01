@@ -1,7 +1,6 @@
 package response
 
 import (
-	"fmt"
 	"net"
 	"os"
 
@@ -11,13 +10,17 @@ import (
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
-var mac = getMacAddressStr()
-var serverName, _ = os.Hostname()
+var serverID = defaultServerID()
 
+func defaultServerID() string {
+	name, _ := os.Hostname()
+	id, _ := gmd5.Encrypt(name + getMacAddressStr())
+	return id
+}
+
+// SetDefaultResponseHeader 只写当前响应。Server 标识由应用在启动前设置。
 func SetDefaultResponseHeader(r *ghttp.Request) {
-	serverId, _ := gmd5.Encrypt(fmt.Sprintf("%v%v", serverName, mac)) // Make a default serverId with serverName and mac.
-	r.Server.SetServerAgent("Server")                                 // Overwrite the default server agent "GoFrame HTTP Server".
-	r.Response.Header().Set("Server-Id", serverId)
+	r.Response.Header().Set("Server-Id", serverID)
 	r.Response.Header().Set("Server-Timing", gconv.String(gtime.Now().Sub(r.EnterTime).Milliseconds())) // request timing(ms)
 }
 
