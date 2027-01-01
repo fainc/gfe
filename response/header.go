@@ -1,12 +1,9 @@
 package response
 
 import (
-	"context"
 	"fmt"
 	"net"
 	"os"
-
-	"github.com/gogf/gf/v2/frame/g"
 
 	"github.com/gogf/gf/v2/crypto/gmd5"
 	"github.com/gogf/gf/v2/net/ghttp"
@@ -14,18 +11,12 @@ import (
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
-var agent = g.Cfg().MustGet(context.Background(), "server.serverAgent").String()
-var serverId = g.Cfg().MustGet(context.Background(), "server.serverId").String()
 var mac = getMacAddressStr()
 var serverName, _ = os.Hostname()
 
 func SetDefaultResponseHeader(r *ghttp.Request) {
-	if serverId == "" {
-		serverId, _ = gmd5.Encrypt(fmt.Sprintf("%v%v", serverName, mac)) // Make a default serverId with serverName and mac.
-	}
-	if agent == "" {
-		r.Server.SetServerAgent("Unknown") // Overwrite the default server agent "GoFrame HTTP Server".
-	}
+	serverId, _ := gmd5.Encrypt(fmt.Sprintf("%v%v", serverName, mac)) // Make a default serverId with serverName and mac.
+	r.Server.SetServerAgent("Server")                                 // Overwrite the default server agent "GoFrame HTTP Server".
 	r.Response.Header().Set("Server-Id", serverId)
 	r.Response.Header().Set("Server-Timing", gconv.String(gtime.Now().Sub(r.EnterTime).Milliseconds())) // request timing(ms)
 }
